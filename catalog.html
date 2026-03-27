@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - Atacadista do Carlinhos</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .catalog-header { background: linear-gradient(135deg, #1a1a2e, #16213e); padding: 80px 20px 40px; text-align: center; color: white; }
+        .catalog-header h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 10px; }
+        .catalog-filters { background: white; padding: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .filter-btn { display: inline-block; padding: 10px 20px; margin: 3px; border: 2px solid #ddd; border-radius: 25px; text-decoration: none; color: #333; font-size: 0.9rem; transition: all 0.3s; }
+        .filter-btn:hover, .filter-btn.active { background: #1a1a2e; color: white; border-color: #1a1a2e; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px; padding: 40px 20px; max-width: 1200px; margin: 0 auto; }
+        .product-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 3px 15px rgba(0,0,0,0.1); transition: all 0.3s; position: relative; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .product-image { height: 180px; background: linear-gradient(135deg, #f5f5f5, #e0e0e0); display: flex; align-items: center; justify-content: center; }
+        .product-image i { font-size: 3.5rem; color: #888; }
+        .product-info { padding: 15px; }
+        .product-category { font-size: 0.75rem; color: #e94560; text-transform: uppercase; font-weight: 600; margin-bottom: 5px; }
+        .product-title { font-size: 1rem; color: #1a1a2e; margin-bottom: 8px; font-weight: 600; }
+        .product-price { font-size: 1.2rem; font-weight: 700; color: #e94560; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .original-price { color: #999; font-size: 0.85rem; text-decoration: line-through; font-weight: 400; }
+        .add-to-cart-btn { width: 100%; padding: 10px; background: #1a1a2e; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .add-to-cart-btn:hover { background: #16213e; }
+        
+        @media (max-width: 768px) {
+            .catalog-header { padding: 70px 15px 30px; }
+            .catalog-header h1 { font-size: 1.8rem; }
+            .catalog-filters { padding: 12px 10px; overflow-x: auto; white-space: nowrap; }
+            .filter-btn { padding: 8px 15px; font-size: 0.8rem; }
+            .products-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 20px 15px; }
+            .product-card { border-radius: 10px; }
+            .product-image { height: 120px; }
+            .product-info { padding: 10px; }
+            .product-category { font-size: 0.65rem; }
+            .product-title { font-size: 0.85rem; margin-bottom: 5px; }
+            .product-price { font-size: 1rem; margin-bottom: 8px; }
+            .add-to-cart-btn { padding: 8px; font-size: 0.8rem; }
+            .floating-cart { bottom: 20px; right: 20px; width: 55px; height: 55px; }
+            .toast-notification { right: 20px; bottom: 90px; padding: 12px 18px; font-size: 0.9rem; }
+        }
+        
+        @media (max-width: 480px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .product-image { height: 150px; }
+            .product-card:hover { transform: none; }
+        }
+        
+        .floating-cart {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #1a1a2e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 20px rgba(26, 26, 46, 0.4);
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+        .floating-cart:hover { transform: scale(1.1); box-shadow: 0 8px 30px rgba(26, 26, 46, 0.6); }
+        .floating-cart i { color: white; font-size: 1.5rem; }
+        .floating-cart .count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #1a1a2e;
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .toast-notification {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        .toast-notification.show { transform: translateX(0); }
+        .toast-notification i { font-size: 1.2rem; }
+        
+        .cart-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .cart-modal.active { display: flex; }
+        .cart-modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .cart-modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cart-modal-header h3 { color: #1a1a2e; }
+        .cart-modal-header button { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #666; }
+        .cart-modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+        .cart-modal-footer { padding: 20px; border-top: 1px solid #eee; }
+        .cart-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+        .cart-item-info h4 { font-size: 0.9rem; color: #1a1a2e; margin-bottom: 3px; }
+        .cart-item-info p { font-size: 0.85rem; color: #e94560; }
+        .cart-item button { background: none; border: none; color: #dc3545; cursor: pointer; }
+        .cart-total { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 700; color: #1a1a2e; margin-bottom: 15px; }
+        .checkout-btn-modal { width: 100%; padding: 15px; background: #1a1a2e; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+        .checkout-btn-modal:hover { background: #16213e; }
+        .empty-cart-msg { text-align: center; color: #999; padding: 30px; }
+        .user-greeting { display: flex; align-items: center; gap: 8px; color: white; font-weight: 600; background: rgba(255,255,255,0.1); padding: 8px 15px; border-radius: 20px; }
+        .user-greeting i { font-size: 1.2rem; color: #d4af37; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo"><i class="fas fa-store"></i><span>Atacadista do Carlinhos</span></a>
+            <div id="userGreeting" class="user-greeting" style="display:none;">
+                <i class="fas fa-user-circle"></i>
+                <span id="greetingName">Olá!</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="catalog-header">
+        <h1><i class="fas fa-box-open"></i> Nosso Catálogo</h1>
+    </div>
+
+    <div class="catalog-filters">
+        <a href="?" class="filter-btn active">Todos</a>
+        <a href="?category=bebidas" class="filter-btn">Bebidas</a>
+        <a href="?category=tabacaria" class="filter-btn">Tabacaria</a>
+        <a href="?category=combos" class="filter-btn">Combos</a>
+        <a href="?category=ofertas" class="filter-btn" style="color:#28a745;border-color:#28a745;">Ofertas</a>
+    </div>
+
+    <div class="products-grid" id="catalogGrid"></div>
+
+    <div class="floating-cart" onclick="openCartModal()">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="count" id="floatingCartCount">0</span>
+    </div>
+
+    <div class="toast-notification" id="toastNotification">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Produto adicionado!</span>
+    </div>
+
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-modal-content">
+            <div class="cart-modal-header">
+                <h3><i class="fas fa-shopping-cart"></i> Seu Carrinho</h3>
+                <button onclick="closeCartModal()">&times;</button>
+            </div>
+            <div class="cart-modal-body" id="cartModalBody">
+                <p class="empty-cart-msg">Seu carrinho está vazio</p>
+            </div>
+            <div class="cart-modal-footer">
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cartModalTotal">R$ 0,00</span>
+                </div>
+                <button class="checkout-btn-modal" onclick="goToCheckout()">Finalizar Pedido</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    var products = [
+        {id:1, name:"Whisky Royal Salute 21 Anos", category:"whisky", price:899.90, originalPrice:1099.90, badge:"Mais Vendido", section:"bebidas", icon:"fa-glass-whiskey", image:"https://i.ibb.co/cSznd6hV/Whisky-Royal-Salute.png"},
+        {id:2, name:"Whisky Jack Daniel's Single Barrel", category:"whisky", price:199.00, originalPrice:359.90, badge:"Oferta", section:"bebidas", icon:"fa-glass-whiskey", image:"https://i.ibb.co/zHf5gYPs/Whisky-Jack-Daniels-1l.png"},
+        {id:3, name:"Whisky Macallan 12 Anos", category:"whisky", price:799.00, originalPrice:999.90, badge:"Oferta", section:"bebidas", icon:"fa-glass-whiskey", image:"https://i.ibb.co/6c3dCvsX/Whisky-Macallan-12-anos.png"},
+        {id:4, name:"Ciroc Red Berry 750ml", category:"vodkas", price:289.90, originalPrice:349.90, badge:null, section:"bebidas", icon:"fa-wine-glass", image:"https://i.ibb.co/CpChGCM8/C-roc-Red-Berry-750ml.png"},
+        {id:5, name:"Essência Onix 10 Unidades", category:"essencias", price:59.90, section:"tabacaria", icon:"fa-smog", image:"https://i.ibb.co/hh64tHh/10-Essencia-onix.png"},
+        {id:6, name:"Essência Ziggy 10 Unidades", category:"essencias", price:69.90, originalPrice:79.90, section:"tabacaria", icon:"fa-smog", image:"https://i.ibb.co/S7vCBPCR/10-essencia-ziggy.png"},
+        {id:7, name:"Carvão Fumax 1kg", category:"carvão", price:39.90, section:"tabacaria", icon:"fa-fire", image:"https://i.ibb.co/4nsVDw50/Carv-o-Fumax-1kg.png"},
+        {id:8, name:"Carvão Zomo 1kg", category:"carvão", price:34.90, section:"tabacaria", icon:"fa-fire", image:"https://i.ibb.co/FkqhZwpT/Carv-o-zomo-1kg.png"},
+        {id:9, name:"Papel Alumínio 50 Unidades", category:"acessórios", price:29.90, section:"tabacaria", icon:"fa-layer-group", image:"https://i.ibb.co/v4KnqMGS/Papel-aluminio-50un.png"},
+        {id:10, name:"Amstel 6 Unidades 330ml", category:"cervejas", price:35.90, section:"bebidas", image:"https://i.ibb.co/TxdxHw5Y/Amstel-6uni-330ml.png", icon:"fa-beer"},
+        {id:11, name:"Heineken 6 Unidades 330ml", category:"cervejas", price:44.90, section:"bebidas", image:"https://i.ibb.co/GQ66J2Dj/Heineken-6unidades-330ml.png", icon:"fa-beer"},
+        {id:12, name:"Budweiser 6 Unidades 330ml", category:"cervejas", price:42.90, section:"bebidas", image:"https://i.ibb.co/YBYkH2JV/Budweiser-6un-330ml.png", icon:"fa-beer"},
+        {id:13, name:"Imperio 6 Unidades 473ml", category:"cervejas", price:39.90, section:"bebidas", image:"https://i.ibb.co/8LbcYV8Y/Imperio-6-uni-473ml.png", icon:"fa-beer"},
+        {id:14, name:"Barril Chop Heineken 5L", category:"cervejas", price:99.00, originalPrice:198.00, badge:"Oferta", section:"bebidas", image:"https://i.ibb.co/v6rFhnhQ/Barril-Heineken-5l.png", icon:"fa-beer"},
+        {id:15, name:"Whisky Buchanan's 12 Anos 1L", category:"whisky", price:210.00, section:"bebidas", image:"https://i.ibb.co/LzmgD8ZJ/Whisky-Buchanan-s-12-anos-1l.png", icon:"fa-glass-whiskey"},
+        {id:16, name:"Whisky Johnnie Walker Gold Label 750ml", category:"whisky", price:190.00, section:"bebidas", image:"https://i.ibb.co/DPqkkB63/Whisky-Johnnie-Walker-Gold-Label-750ml.png", icon:"fa-glass-whiskey"},
+        {id:17, name:"Whisky Johnnie Walker Red Label 1L", category:"whisky", price:89.00, section:"bebidas", image:"https://i.ibb.co/svX4yzS9/Whisky-Johnnie-Walker-Red-Label-1l.png", icon:"fa-glass-whiskey"},
+        {id:18, name:"Combo Buchanan's 12 Anos", category:"combos", price:279.00, originalPrice:359.90, badge:"Novo", section:"combos", icon:"fa-gift", image:"https://i.ibb.co/vxkT8MrT/Combo-Buchanans.png"},
+        {id:19, name:"Combo Ciroc Red Berry", category:"combos", price:269.00, originalPrice:359.90, badge:"Oferta", section:"combos", icon:"fa-gift", image:"https://i.ibb.co/7dKj4CDm/Combo-Ciroc-Red-berry.png"},
+        {id:20, name:"Combo Gold Label", category:"combos", price:269.00, originalPrice:799.90, badge:"Premium", section:"combos", icon:"fa-gift", image:"https://i.ibb.co/ttCVcfW/Combo-gold-label.png"},
+        {id:21, name:"Combo Red Label", category:"combos", price:110.00, originalPrice:249.90, badge:"Combo", section:"combos", icon:"fa-gift", image:"https://i.ibb.co/rRhzFD9t/Combo-red-label.png"},
+        {id:22, name:"Combo Whisky Jack Daniel's 1L", category:"combos", price:150.00, originalPrice:299.90, badge:"Oferta", stock:"poucas", section:"combos", image:"https://i.ibb.co/C3kpCc6g/Combo-Whisky-Jack-Daniels-1l.png", icon:"fa-glass-whiskey"},
+        {id:23, name:"Combo Gin Beefeater 750ml", category:"combos", price:110.00, originalPrice:159.90, badge:"Oferta", stock:"esgotado", section:"combos", image:"https://i.ibb.co/1GTnz2Ht/Combo-Gin-Beefeater-750ml.png", icon:"fa-cocktail"},
+        {id:24, name:"Promoção Especial de Heineken 5L", category:"cervejas", price:99.00, originalPrice:198.00, badge:"Oferta", section:"ofertas", image:"https://i.ibb.co/Tx2gsKPq/Promo-o-especial-de-Heineken-5-L.png", icon:"fa-beer"}
+    ];
+    
+    var cart = JSON.parse(localStorage.getItem('cart')) || [];
+    
+    // User greeting
+    var currentUser = null;
+    (function() {
+        try {
+            currentUser = JSON.parse(localStorage.getItem('user')) || null;
+        } catch(e) {
+            currentUser = null;
+        }
+        var userGreeting = document.getElementById('userGreeting');
+        var greetingName = document.getElementById('greetingName');
+        if (currentUser && userGreeting) {
+            userGreeting.style.display = 'flex';
+            greetingName.textContent = 'Olá, ' + currentUser.name.split(' ')[0] + '!';
+        }
+    })();
+    
+    updateCartCount();
+
+    function updateCartCount() {
+        document.getElementById('floatingCartCount').textContent = cart.length;
+    }
+
+    function showToast(message) {
+        var toast = document.getElementById('toastNotification');
+        document.getElementById('toastMessage').textContent = message;
+        toast.classList.add('show');
+        setTimeout(function() {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    function addToCart(id) {
+        var p = products.find(function(x){return x.id === id});
+        var existing = cart.find(function(x){return x.id === id});
+        if(existing) existing.quantity++; 
+        else cart.push({id:p.id, name:p.name, price:p.price, quantity:1, icon:p.icon, category:p.category});
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCount();
+        showToast('✓ ' + p.name + ' adicionado ao carrinho!');
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(function(x){return x.id !== id});
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCount();
+        updateCartModal();
+    }
+
+    function updateCartModal() {
+        var body = document.getElementById('cartModalBody');
+        var total = document.getElementById('cartModalTotal');
+        if(cart.length === 0) {
+            body.innerHTML = '<p class="empty-cart-msg">Seu carrinho está vazio</p>';
+            total.textContent = 'R$ 0,00';
+        } else {
+            var t = 0, html = '';
+            cart.forEach(function(c){ 
+                t += c.price * c.quantity; 
+                html += '<div class="cart-item">';
+                html += '<div class="cart-item-info"><h4>'+c.name+'</h4><p>R$ '+c.price.toFixed(2).replace('.',',')+' x '+c.quantity+'</p></div>';
+                html += '<button onclick="removeFromCart('+c.id+')"><i class="fas fa-trash"></i></button>';
+                html += '</div>';
+            });
+            body.innerHTML = html;
+            total.textContent = 'R$ ' + t.toFixed(2).replace('.',',');
+        }
+    }
+
+    function openCartModal() {
+        updateCartModal();
+        document.getElementById('cartModal').classList.add('active');
+    }
+
+    function closeCartModal() {
+        document.getElementById('cartModal').classList.remove('active');
+    }
+
+    function goToCheckout() {
+        if(cart.length === 0) {
+            showToast('Carrinho vazio!');
+            return;
+        }
+        window.location.href = 'checkout.html';
+    }
+
+    function render() {
+        var params = new URLSearchParams(window.location.search);
+        var cat = params.get('category');
+        
+        var filtered = products;
+        if(cat === 'bebidas') filtered = products.filter(function(p){return p.section === 'bebidas'});
+        else if(cat === 'tabacaria') filtered = products.filter(function(p){return p.section === 'tabacaria'});
+        else if(cat === 'combos') filtered = products.filter(function(p){return p.section === 'combos'});
+        else if(cat === 'ofertas') filtered = products.filter(function(p){return [24, 23, 22].includes(p.id)});
+        
+        var html = '';
+        if(cat === 'ofertas') {
+            html += '<div style="grid-column:1/-1;background:#fff3cd;border:2px solid #ffc107;border-radius:15px;padding:20px;margin-bottom:20px;text-align:center;">';
+            html += '<i class="fas fa-exclamation-triangle" style="color:#ffc107;font-size:1.5rem;margin-right:10px;"></i>';
+            html += '<span style="color:#856404;font-weight:600;font-size:1.1rem;">Atenção: Todos os produtos em ofertas estão próximos ao prazo de validade. É necessário a consumação do produto antes do vencimento!</span>';
+            html += '</div>';
+        }
+        filtered.forEach(function(p){
+            var badge = p.badge ? '<span style="position:absolute;top:10px;left:10px;background:'+(p.badge === 'Combo' ? '#d4af37' : '#e94560')+';color:'+(p.badge === 'Combo' ? '#1a1a2e' : 'white')+';padding:3px 10px;border-radius:10px;font-size:0.7rem;font-weight:600;">'+p.badge+'</span>' : '';
+            var stockLabel = p.stock === 'esgotado' ? '<span style="display:block;background:#dc3545;color:white;padding:3px 8px;border-radius:5px;font-size:0.65rem;font-weight:600;margin-bottom:5px;text-align:center;">ESGOTADO</span>' : (p.stock === 'poucas' ? '<span style="display:block;background:#ffc107;color:#333;padding:3px 8px;border-radius:5px;font-size:0.65rem;font-weight:600;margin-bottom:5px;text-align:center;">⚠️ ÚLTIMAS UNIDADES</span>' : '');
+            var stockIndicator = p.stock === 'esgotado' ? '<span style="position:absolute;top:10px;right:10px;background:#dc3545;color:white;padding:3px 10px;border-radius:10px;font-size:0.7rem;font-weight:600;">Esgotado</span>' : (p.stock === 'poucas' ? '<span style="position:absolute;top:10px;right:10px;background:#ffc107;color:#333;padding:3px 10px;border-radius:10px;font-size:0.7rem;font-weight:600;">Poucas Unidades</span>' : '');
+            var oldPrice = p.originalPrice ? '<span class="original-price">R$ '+p.originalPrice.toFixed(2).replace('.',',')+'</span>' : '';
+            var imageContent = p.image ? '<img src="'+p.image+'" alt="'+p.name+'" style="width:100%;height:100%;object-fit:contain;padding:20px;">' : '<i class="fas '+p.icon+'"></i>';
+            var btnDisabled = p.stock === 'esgotado' ? 'disabled style="background:#999;cursor:not-allowed;"' : '';
+            var btnText = p.stock === 'esgotado' ? 'Esgotado' : 'Adicionar ao Carrinho';
+            html += '<div class="product-card" style="position:relative;">'+badge+stockIndicator+'<a href="produto.html?id='+p.id+'" class="product-image" style="display:block;">'+imageContent+'</a><div class="product-info">'+stockLabel+'<div class="product-category">'+p.category+'</div><a href="produto.html?id='+p.id+'" class="product-title" style="text-decoration:none;color:inherit;">'+p.name+'</a><div class="product-price">R$ '+p.price.toFixed(2).replace('.',',')+oldPrice+'</div><button class="add-to-cart-btn" '+btnDisabled+' onclick="addToCart('+p.id+')"><i class="fas fa-cart-plus"></i> '+btnText+'</button></div></div>';
+        });
+        document.getElementById('catalogGrid').innerHTML = html;
+        
+        document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});
+        if(cat === 'bebidas') document.querySelectorAll('.filter-btn')[1].classList.add('active');
+        else if(cat === 'tabacaria') document.querySelectorAll('.filter-btn')[2].classList.add('active');
+        else if(cat === 'combos') document.querySelectorAll('.filter-btn')[3].classList.add('active');
+        else if(cat === 'ofertas') document.querySelectorAll('.filter-btn')[4].classList.add('active');
+        else document.querySelectorAll('.filter-btn')[0].classList.add('active');
+    }
+
+    render();
+    </script>
+</body>
+</html>

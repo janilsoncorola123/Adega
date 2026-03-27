@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Atacadista do Carlinhos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a1a2e;
+            --secondary-color: #16213e;
+            --accent-color: #e94560;
+            --gold-color: #d4af37;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .checkout-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 25px 0;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .checkout-page .container {
+            max-width: 100%;
+            padding: 0 10px;
+        }
+
+        .checkout-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .logo-area i { color: var(--gold-color); font-size: 1.4rem; }
+
+        .steps { display: flex; gap: 25px; }
+        .step { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; opacity: 0.5; }
+        .step.active, .step.completed { opacity: 1; }
+        .step.active { color: var(--gold-color); }
+        .step.completed { color: #28a745; }
+
+        .checkout-page { padding: 30px 20px 50px; }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .back-link:hover { color: var(--accent-color); }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 25px;
+            align-items: start;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .checkout-main { display: flex; flex-direction: column; gap: 25px; width: 100%; box-sizing: border-box; }
+
+        .checkout-card {
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .checkout-card h2 {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkout-card h2 i { color: var(--gold-color); }
+
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+        .form-field { display: flex; flex-direction: column; gap: 7px; }
+        .form-field label { font-size: 0.9rem; font-weight: 500; color: var(--primary-color); }
+        .form-field label span { color: var(--accent-color); }
+
+        .form-field input, .form-field select, .form-field textarea {
+            padding: 13px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background: white;
+        }
+
+        .form-field textarea { min-height: 110px; resize: vertical; }
+
+        .cart-products-list { display: flex; flex-direction: column; gap: 18px; }
+
+        .cart-product-item {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 18px;
+            background: linear-gradient(135deg, #f8f9fa, #fff);
+            border-radius: 14px;
+            border: 1px solid #e9ecef;
+        }
+
+        .product-image {
+            width: 85px;
+            height: 85px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #e9ecef;
+        }
+
+        .product-image i { font-size: 1.8rem; color: var(--secondary-color); opacity: 0.6; }
+
+        .product-details { flex: 1; }
+        .product-name { font-weight: 600; color: var(--primary-color); margin-bottom: 4px; }
+        .product-category { font-size: 0.8rem; color: var(--accent-color); text-transform: uppercase; font-weight: 600; margin-bottom: 6px; }
+        .product-price { color: var(--primary-color); font-weight: 700; font-size: 1.05rem; }
+        .product-qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .qty-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        .product-qty { 
+            background: white; 
+            padding: 6px 14px; 
+            border-radius: 20px; 
+            border: 1px solid #e9ecef; 
+            font-weight: 600; 
+            min-width: 40px;
+            text-align: center;
+        }
+        .product-subtotal { text-align: right; }
+        .product-subtotal-label { font-size: 0.8rem; color: #666; margin-bottom: 4px; }
+        .product-subtotal-value { font-size: 1.25rem; font-weight: 700; color: var(--accent-color); margin-bottom: 8px; }
+        
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #dc3545;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+        .remove-btn:hover {
+            color: #c82333;
+            transform: scale(1.05);
+        }
+
+        .checkout-sidebar { position: sticky; top: 30px; width: 100% !important; box-sizing: border-box !important; }
+
+        .summary-card {
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            overflow: hidden !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        .summary-title { font-size: 1.25rem; color: var(--primary-color); margin-bottom: 22px; text-align: center; font-family: 'Playfair Display', serif; }
+
+        .summary-items { border-bottom: 2px dashed #e9ecef; padding-bottom: 18px; margin-bottom: 18px; }
+
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 14px; color: #555; }
+        .summary-row span:first-child { font-weight: 500; }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            padding-top: 14px;
+            margin-top: 14px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .summary-total span:last-child { color: var(--accent-color); }
+
+        .delivery-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(212, 175, 55, 0.05));
+            border-radius: 10px;
+            margin-bottom: 18px;
+            border: 1px solid var(--gold-color);
+        }
+
+        .delivery-info i { color: var(--gold-color); }
+        .delivery-info span { color: var(--primary-color); font-weight: 500; font-size: 0.9rem; }
+
+        .payment-section { margin-top: 22px; width: 100% !important; box-sizing: border-box !important; }
+        .payment-section h3 { font-size: 1rem; color: var(--primary-color); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+        .payment-section h3 i { color: var(--gold-color); }
+
+        .payment-options { display: flex; flex-direction: column; gap: 11px; }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 18px;
+            border: 2px solid #e9ecef;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .payment-option:hover { border-color: var(--gold-color); transform: translateX(4px); }
+        .payment-option.selected { border-color: var(--accent-color); background: linear-gradient(135deg, rgba(233, 69, 96, 0.05), rgba(233, 69, 96, 0.02)); }
+        .payment-option input { display: none; }
+
+        .payment-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .payment-info { flex: 1; }
+        .payment-name { font-weight: 600; color: var(--primary-color); }
+        .payment-desc { font-size: 0.85rem; color: #666; }
+
+        .payment-check {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .payment-option.selected .payment-check { background: var(--accent-color); border-color: var(--accent-color); color: white; }
+
+        .card-data {
+            margin-top: 22px;
+            padding: 22px;
+            background: linear-gradient(135deg, #f8f9fa, #fff);
+            border-radius: 14px;
+            border: 2px solid #e9ecef;
+            display: none;
+        }
+
+        .card-data h3 { font-size: 1rem; color: var(--primary-color); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+        .card-data h3 i { color: var(--gold-color); }
+
+        .finalize-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--accent-color), #d13652);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 11px;
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.3);
+        }
+
+        .finalize-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(233, 69, 96, 0.4); }
+
+        .security-badges { display: flex; justify-content: center; gap: 18px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #e9ecef; }
+        .security-badge { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; color: #666; }
+        .security-badge i { color: #28a745; }
+
+        .card-data {
+            margin-top: 22px;
+            padding: 22px;
+            background: linear-gradient(135deg, #f8f9fa, #fff);
+            border-radius: 14px;
+            border: 2px solid #e9ecef;
+            display: none;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+        }
+
+        .card-data h3 {
+            font-size: 1rem;
+            color: var(--primary-color);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-data h3 i { color: var(--gold-color); }
+
+        .card-fields {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 15px !important;
+        }
+
+        .card-fields .full-width {
+            grid-column: span 2 !important;
+        }
+
+        .card-fields .form-field input,
+        .card-fields .form-field label {
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        .card-fields .form-field input {
+            background: white !important;
+            font-size: 0.95rem !important;
+            padding: 13px 16px !important;
+        }
+
+        .card-fields .form-field input::placeholder {
+            color: #aaa !important;
+        }
+
+        .card-icon-preview {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            color: #666;
+        }
+
+        .card-number-wrapper {
+            position: relative;
+        }
+
+        .empty-state { text-align: center; padding: 80px 20px; }
+        .empty-state i { font-size: 5rem; color: #ddd; margin-bottom: 22px; }
+        .empty-state h3 { color: var(--primary-color); font-size: 1.5rem; margin-bottom: 10px; }
+        .empty-state p { color: #666; margin-bottom: 22px; }
+
+        .btn {
+            padding: 14px 32px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--primary-color);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 10px;
+            z-index: 4000;
+            transition: all 0.3s;
+            opacity: 0;
+        }
+
+        .toast.active { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        @media (max-width: 1200px) {
+            .checkout-grid { grid-template-columns: 1fr; }
+            .checkout-sidebar { position: static; }
+            .checkout-main { width: 100%; }
+            .summary-card { width: 100% !important; }
+        }
+
+        @media (max-width: 768px) {
+            .checkout-page { padding: 20px 10px 30px; }
+            .checkout-header .container { flex-direction: column; text-align: center; gap: 15px; padding: 0 10px; }
+            .checkout-header { padding: 20px 0; }
+            .checkout-header .user-greeting { position: static !important; margin-top: 10px; }
+            .steps { flex-wrap: wrap; justify-content: center; gap: 15px; }
+            .checkout-card { padding: 20px 15px; }
+            .form-grid, .form-grid-2 { grid-template-columns: 1fr; gap: 12px; }
+            .cart-product-item { flex-wrap: wrap; gap: 10px; padding: 12px; }
+            .product-image { width: 60px !important; height: 60px !important; }
+            .product-image i { font-size: 1.2rem !important; }
+            .product-subtotal { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid #e9ecef; }
+            .security-badges { flex-direction: column; align-items: center; gap: 10px; }
+            .checkout-sidebar { width: 100% !important; }
+            .summary-card { padding: 20px 15px !important; }
+            .payment-options { gap: 8px; }
+            .payment-option { padding: 12px; }
+            .payment-icon { width: 35px !important; height: 35px !important; font-size: 1rem !important; }
+            .finalize-btn { padding: 14px; font-size: 1rem; }
+            .back-link { font-size: 0.9rem; }
+            .form-field input, .form-field select, .form-field textarea { padding: 10px 12px; font-size: 0.9rem; }
+            .checkout-card h2 { font-size: 1.1rem; }
+            .section-header h2 { font-size: 1.2rem; }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 0 10px; }
+            .checkout-card { border-radius: 12px; }
+            .summary-title { font-size: 1.1rem; }
+            .account-prompt, .account-logged { padding: 15px; }
+            .create-account-btn { padding: 10px 20px; font-size: 0.9rem; }
+        }
+
+        .sp-notice {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.1), rgba(233, 69, 96, 0.05));
+            border-radius: 10px;
+            margin-bottom: 18px;
+            border: 1px solid var(--accent-color);
+            font-size: 0.9rem;
+            color: var(--accent-color);
+            transition: all 0.3s;
+        }
+
+        .sp-notice.sp-confirmed {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(40, 167, 69, 0.05));
+            border: 1px solid #28a745;
+            color: #28a745;
+        }
+
+        .sp-notice.sp-error {
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(220, 53, 69, 0.05));
+            border: 1px solid #dc3545;
+            color: #dc3545;
+        }
+
+        .sp-notice i { font-size: 1.1rem; }
+
+        .delivery-estimate {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(40, 167, 69, 0.05));
+            border-radius: 12px;
+            border: 2px solid #28a745;
+        }
+
+        .delivery-estimate h4 {
+            color: var(--primary-color);
+            font-size: 1rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .delivery-estimate h4 i {
+            color: var(--gold-color);
+        }
+
+        .delivery-estimate p {
+            color: #555;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .delivery-estimate .distance {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .delivery-estimate .time {
+            font-weight: 600;
+            color: #28a745;
+            font-size: 1.1rem;
+        }
+
+        .location-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+        }
+
+        .location-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 26, 46, 0.3);
+        }
+
+        .location-btn i { color: var(--gold-color); }
+
+        .account-prompt {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(212, 175, 55, 0.05));
+            border-radius: 12px;
+            margin-top: 18px;
+            border: 1px solid var(--gold-color);
+        }
+
+        .account-prompt p {
+            color: var(--primary-color);
+            font-weight: 500;
+            margin-bottom: 14px;
+        }
+
+        .account-prompt i { color: var(--gold-color); margin-right: 8px; }
+
+        .create-account-btn {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .create-account-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 26, 46, 0.3);
+        }
+
+        .create-account-btn i { color: var(--gold-color); }
+
+        .account-logged {
+            text-align: center;
+            padding: 18px;
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(40, 167, 69, 0.05));
+            border-radius: 12px;
+            margin-top: 18px;
+            border: 1px solid #28a745;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .account-logged:hover {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.2), rgba(40, 167, 69, 0.1));
+            transform: translateY(-2px);
+        }
+
+        .account-logged p {
+            color: #28a745;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .account-logged i { margin-right: 8px; }
+
+        .register-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 5000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .register-modal.active { display: flex; }
+
+        .register-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            width: 90%;
+            max-width: 380px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .register-modal-content h2 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .register-modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #999;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .register-modal-close:hover { color: var(--accent-color); }
+
+        .register-form-field {
+            margin-bottom: 12px;
+        }
+
+        .register-form-field label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        .register-form-field input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .register-form-field input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .register-submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+
+        .register-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 26, 46, 0.3);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 18px;
+            color: #666;
+        }
+
+        .login-link a {
+            color: var(--accent-color);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .login-link a:hover { text-decoration: underline; }
+
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 7000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-modal.active { display: flex; }
+
+        .success-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-modal-content i {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 20px;
+        }
+
+        .success-modal-content h2 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .success-modal-content p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .pix-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 6000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .pix-modal.active { display: flex; }
+
+        .pix-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            width: 90%;
+            max-width: 380px;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .pix-header {
+            margin-bottom: 15px;
+        }
+
+        .pix-header i {
+            font-size: 2.5rem;
+            color: var(--gold-color);
+            margin-bottom: 10px;
+        }
+
+        .pix-header h2 {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+        }
+
+        .pix-instructions {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .pix-key-box {
+            background: linear-gradient(135deg, #f8f9fa, #fff);
+            border: 2px solid var(--gold-color);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .pix-key-box label {
+            display: block;
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .pix-key {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            padding: 8px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: var(--secondary-color);
+        }
+
+        .pix-steps {
+            text-align: left;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .pix-steps h3 {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .pix-steps ol {
+            color: #555;
+            padding-left: 18px;
+        }
+
+        .pix-steps li {
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .pix-steps li span {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .whatsapp-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        .whatsapp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .my-orders-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            margin-bottom: 12px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .my-orders-btn:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 26, 46, 0.3);
+        }
+
+        .my-orders-btn i { margin-right: 8px; }
+
+        .checkout-header .user-greeting {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            color: white;
+            font-weight: 500;
+            font-size: 0.95rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checkout-header .user-greeting:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .checkout-header .user-greeting i {
+            color: var(--gold-color);
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="checkout-header">
+        <div class="container">
+            <a href="index.html" class="logo-area" style="text-decoration:none;color:inherit;">
+                <i class="fas fa-store"></i>
+                <span>Atacadista do Carlinhos</span>
+            </a>
+            <a href="my-account.html" class="user-greeting" id="userGreeting" style="display:none;">
+                <i class="fas fa-user-circle"></i>
+                <span id="greetingName">Olá</span>
+            </a>
+            <div class="steps">
+                <div class="step completed"><span>✓</span><span>Carrinho</span></div>
+                <div class="step active"><span>2</span><span>Checkout</span></div>
+                <div class="step"><span>3</span><span>Confirmação</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="checkout-page">
+        <div class="container">
+            <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Continuar Comprando</a>
+            <div id="checkoutContent"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"><span id="toastMessage"></span></div>
+
+    <div class="register-modal" id="registerModal">
+        <div class="register-modal-content">
+            <button class="register-modal-close" onclick="closeRegisterModal()"><i class="fas fa-times"></i></button>
+            <h2><i class="fas fa-user-plus"></i> Criar Conta</h2>
+            <form onsubmit="handleRegister(event)">
+                <div class="register-form-field">
+                    <label>Nome Completo</label>
+                    <input type="text" id="registerName" placeholder="Digite seu nome completo" required>
+                </div>
+                <div class="register-form-field">
+                    <label>E-mail</label>
+                    <input type="email" id="registerEmail" placeholder="seu@email.com" required>
+                </div>
+                <div class="register-form-field">
+                    <label>Telefone</label>
+                    <input type="tel" id="registerPhone" placeholder="(00) 00000-0000" required>
+                </div>
+                <div class="register-form-field">
+                    <label>Senha</label>
+                    <input type="password" id="registerPassword" placeholder="Mínimo 6 caracteres" required>
+                </div>
+                <button type="submit" class="register-submit-btn"><i class="fas fa-check"></i> Criar Conta</button>
+            </form>
+            <p class="login-link">Já tem conta? <a href="#" onclick="switchToLogin()">Entrar</a></p>
+        </div>
+    </div>
+
+    <div class="success-modal" id="successModal">
+        <div class="success-modal-content">
+            <i class="fas fa-check-circle"></i>
+            <h2>Conta Criada!</h2>
+            <p>Entrando na sua conta...</p>
+        </div>
+    </div>
+
+    <div class="pix-modal" id="pixModal">
+        <div class="pix-modal-content">
+            <div class="pix-header">
+                <i class="fas fa-qrcode"></i>
+                <h2>Pagamento via PIX</h2>
+            </div>
+            <div class="pix-instructions">
+                <p>Para concluir seu pedido, realize o pagamento via PIX usando a chave CNPJ abaixo:</p>
+                <p style="color: #e94560; font-weight: 600; margin-top: 5px;"><i class="fas fa-building"></i> CNPJ: 64.828.052/0001-33</p>
+            </div>
+            <div class="pix-key-box">
+                <label>Chave PIX (CNPJ)</label>
+                <div class="pix-key" id="pixKey">64.828.052/0001-33</div>
+                <button class="copy-btn" onclick="copyPixKey()"><i class="fas fa-copy"></i> Copiar</button>
+            </div>
+            <div class="pix-steps">
+                <h3>Como pagar:</h3>
+                <ol>
+                    <li>Abra seu aplicativo de banco</li>
+                    <li>Escolha a opção PIX</li>
+                    <li>Cole ou digite a chave PIX acima</li>
+                    <li>Confirme o valor de <span id="pixAmount">R$ 0,00</span></li>
+                    <li>Agora,envie o comprovante para o WhatsApp da loja</li>
+                </ol>
+            </div>
+            <a href="https://wa.me/5511924694745?text=Olá,%20envio%20o%20comprovante%20do%20meu%20pedido" class="whatsapp-btn" target="_blank">
+                <i class="fab fa-whatsapp"></i> Enviar Comprovante
+            </a>
+            <a href="my-account.html" class="my-orders-btn">
+                <i class="fas fa-box"></i> Meus Pedidos
+            </a>
+            <button class="confirm-btn" onclick="confirmPayment()">
+                <i class="fas fa-check"></i> Já fiz o PIX
+            </button>
+        </div>
+    </div>
+
+    <div class="processing-modal" id="processingModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:8000;align-items:center;justify-content:center;">
+        <div style="background:white;border-radius:20px;padding:40px;text-align:center;max-width:350px;">
+            <div style="font-size:3rem;color:var(--accent-color);margin-bottom:20px;"><i class="fas fa-spinner fa-spin"></i></div>
+            <h2 style="color:var(--primary-color);margin-bottom:10px;">Processando Pagamento</h2>
+            <p style="color:#666;">Aguarde enquanto confirmamos seu pagamento...</p>
+        </div>
+    </div>
+
+    <div class="card-fail-modal" id="cardFailModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:9000;align-items:center;justify-content:center;">
+        <div style="background:white;border-radius:20px;padding:30px;text-align:center;max-width:380px;width:90%;">
+            <div style="font-size:3rem;color:#dc3545;margin-bottom:15px;"><i class="fas fa-times-circle"></i></div>
+            <h2 style="color:var(--primary-color);margin-bottom:10px;">Pagamento Recusado</h2>
+            <p style="color:#666;margin-bottom:20px;">Não foi possível processar o pagamento. Tente novamente mais tarde ou utilize outra forma de pagamento.</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <button onclick="retryCardPayment()" style="padding:14px;background:var(--accent-color);color:white;border:none;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;"><i class="fas fa-redo"></i> Tentar Novamente</button>
+                <button onclick="closeCardFailModal()" style="padding:14px;background:#6c757d;color:white;border:none;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var cart = [];
+        var currentUser = null;
+
+        (function() {
+            try {
+                cart = JSON.parse(localStorage.getItem('cart')) || [];
+                currentUser = JSON.parse(localStorage.getItem('user')) || null;
+                
+                var users = JSON.parse(localStorage.getItem('users')) || [];
+                var orders = JSON.parse(localStorage.getItem('orders')) || [];
+                var needsUpdate = false;
+                
+                users = users.map(function(u) {
+                    if (u.email !== u.email.trim().toLowerCase()) {
+                        u.email = u.email.trim().toLowerCase();
+                        needsUpdate = true;
+                    }
+                    return u;
+                });
+                
+                orders = orders.map(function(o) {
+                    if (o.customer && o.customer.email !== o.customer.email.trim().toLowerCase()) {
+                        o.customer.email = o.customer.email.trim().toLowerCase();
+                        needsUpdate = true;
+                    }
+                    return o;
+                });
+                
+                if (currentUser && currentUser.email !== currentUser.email.trim().toLowerCase()) {
+                    currentUser.email = currentUser.email.trim().toLowerCase();
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    needsUpdate = true;
+                }
+                
+                if (needsUpdate) {
+                    localStorage.setItem('users', JSON.stringify(users));
+                    localStorage.setItem('orders', JSON.stringify(orders));
+                }
+            } catch(e) {
+                cart = [];
+                currentUser = null;
+            }
+            updateUserGreeting();
+        })();
+
+        function updateUserGreeting() {
+            var userGreeting = document.getElementById('userGreeting');
+            var greetingName = document.getElementById('greetingName');
+            if (currentUser && userGreeting) {
+                userGreeting.style.display = 'flex';
+                greetingName.textContent = 'Olá, ' + currentUser.name.split(' ')[0];
+            }
+        }
+
+        function showToast(message) {
+            var toast = document.getElementById('toast');
+            var toastMessage = document.getElementById('toastMessage');
+            if (toast && toastMessage) {
+                toastMessage.textContent = message;
+                toast.classList.add('active');
+                setTimeout(function() { toast.classList.remove('active'); }, 4000);
+            }
+        }
+
+        function openCreateAccount() {
+            document.getElementById('registerModal').classList.add('active');
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('registerModal').classList.remove('active');
+        }
+
+        function switchToLogin() {
+            closeRegisterModal();
+            showToast('Faça login para continuar');
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            var name = document.getElementById('registerName').value;
+            var email = document.getElementById('registerEmail').value.trim().toLowerCase();
+            var phone = document.getElementById('registerPhone').value;
+            var password = document.getElementById('registerPassword').value;
+
+            if (password.length < 6) {
+                showToast('A senha deve ter pelo menos 6 caracteres');
+                return;
+            }
+
+            var users = [];
+            try { users = JSON.parse(localStorage.getItem('users')) || []; } catch(e) { users = []; }
+            
+            if (users.find(function(u) { return u.email === email; })) {
+                showToast('E-mail já cadastrado');
+                return;
+            }
+
+            var newUser = { name: name, email: email, phone: phone, password: password };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            currentUser = newUser;
+            localStorage.setItem('user', JSON.stringify(currentUser));
+
+            closeRegisterModal();
+            updateAccountSection();
+            
+            var successModal = document.getElementById('successModal');
+            successModal.classList.add('active');
+            setTimeout(function() {
+                successModal.classList.remove('active');
+            }, 3000);
+        }
+
+        function updateAccountSection() {
+            var accountPrompt = document.getElementById('accountPrompt');
+            var accountLogged = document.getElementById('accountLogged');
+            var loggedUserName = document.getElementById('loggedUserName');
+
+            if (currentUser) {
+                accountPrompt.style.display = 'none';
+                accountLogged.style.display = 'block';
+                loggedUserName.textContent = 'Logado como ' + currentUser.name;
+            } else {
+                accountPrompt.style.display = 'block';
+                accountLogged.style.display = 'none';
+            }
+            updatePaymentState();
+        }
+
+        function renderCheckout() {
+            var content = document.getElementById('checkoutContent');
+            if (!content) return;
+
+            if (!cart || !Array.isArray(cart)) {
+                cart = [];
+            }
+
+            if (cart.length === 0) {
+                content.innerHTML = '<div class="empty-state"><i class="fas fa-shopping-cart"></i><h3>Seu carrinho está vazio</h3><p>Adicione produtos ao carrinho para continuar com a compra</p><a href="index.html" class="btn">Ver Produtos</a></div>';
+                return;
+            }
+
+            var subtotal = 0;
+            for (var i = 0; i < cart.length; i++) {
+                subtotal += cart[i].price * cart[i].quantity;
+            }
+            var freight = subtotal > 199 ? 0 : 25;
+            var total = subtotal + freight;
+
+            var productsHTML = '';
+            for (var j = 0; j < cart.length; j++) {
+                var item = cart[j];
+                var itemSubtotal = item.price * item.quantity;
+                productsHTML += '<div class="cart-product-item">' +
+                    '<div class="product-image"><i class="fas ' + item.icon + '"></i></div>' +
+                    '<div class="product-details">' +
+                    '<div class="product-category">' + item.category + '</div>' +
+                    '<div class="product-name">' + item.name + '</div>' +
+                    '<div class="product-price">R$ ' + item.price.toFixed(2).replace('.', ',') + '</div>' +
+                    '</div>' +
+                    '<div class="product-qty-controls">' +
+                    '<button class="qty-btn" onclick="updateCartItem(' + item.id + ', -1)"><i class="fas fa-minus"></i></button>' +
+                    '<span class="product-qty">' + item.quantity + '</span>' +
+                    '<button class="qty-btn" onclick="updateCartItem(' + item.id + ', 1)"><i class="fas fa-plus"></i></button>' +
+                    '</div>' +
+                    '<div class="product-subtotal">' +
+                    '<div class="product-subtotal-label">Subtotal</div>' +
+                    '<div class="product-subtotal-value">R$ ' + itemSubtotal.toFixed(2).replace('.', ',') + '</div>' +
+                    '<button class="remove-btn" onclick="removeCartItem(' + item.id + ')"><i class="fas fa-trash"></i> Remover</button>' +
+                    '</div>' +
+                    '</div>';
+            }
+
+            var summaryItems = '';
+            for (var k = 0; k < cart.length; k++) {
+                var it = cart[k];
+                summaryItems += '<div class="summary-row"><span>' + it.name + ' (' + it.quantity + 'x)</span><span>R$ ' + (it.price * it.quantity).toFixed(2).replace('.', ',') + '</span></div>';
+            }
+
+            var freeShippingThreshold = 199;
+            var missingAmount = freeShippingThreshold - subtotal;
+            var freightMessage = '';
+            if (freight === 0) {
+                freightMessage = 'Frete Grátis!';
+            } else {
+                freightMessage = 'Frete: R$ ' + freight.toFixed(2).replace('.', ',') + ' | Falta R$ ' + missingAmount.toFixed(2).replace('.', ',') + ' para Frete Grátis';
+            }
+
+            var userName = currentUser ? currentUser.name : '';
+            var userPhone = currentUser ? currentUser.phone : '';
+            var userEmail = currentUser ? currentUser.email : '';
+
+            content.innerHTML = '<div class="checkout-grid">' +
+                '<div class="checkout-main">' +
+                '<div class="checkout-card"><h2><i class="fas fa-box"></i> Produtos do Pedido</h2><div class="cart-products-list">' + productsHTML + '</div></div>' +
+                '<div class="checkout-card"><h2><i class="fas fa-user"></i> Seus Dados Pessoais</h2><div class="form-grid"><div class="form-field"><label>Nome Completo <span>*</span></label><input type="text" id="checkoutName" placeholder="Digite seu nome completo" value="' + userName + '" required></div><div class="form-field"><label>Telefone <span>*</span></label><input type="tel" id="checkoutPhone" placeholder="(00) 00000-0000" value="' + userPhone + '" required></div><div class="form-field"><label>E-mail <span>*</span></label><input type="email" id="checkoutEmail" placeholder="seu@email.com" value="' + userEmail + '" required></div></div></div>' +
+                '<div class="checkout-card"><h2><i class="fas fa-map-marker-alt"></i> Endereço de Entrega <span style="font-size:0.8rem; color:#e94560; font-weight:500;">(Todo Estado de São Paulo)</span></h2><div class="sp-notice" id="spNotice"><i class="fas fa-info-circle"></i> <span id="spNoticeText">Entregamos apenas para o estado de São Paulo</span></div><div class="form-grid"><div class="form-field"><label>CEP <span>*</span></label><input type="text" id="checkoutCep" placeholder="00000-000" maxlength="9" onblur="checkAddressLocation()" required></div><div class="form-field"><label>Cidade <span>*</span></label><input type="text" id="checkoutCity" placeholder="Cidade" onblur="checkAddressLocation()" oninput="checkAddressLocation()" required></div><div class="form-field"><label>Estado <span>*</span></label><select id="checkoutState" required onchange="checkAddressLocation()"><option value="SP" selected>São Paulo</option></select></div></div><div class="form-grid-2" style="margin-top:18px"><div class="form-field"><label>Endereço <span>*</span></label><input type="text" id="checkoutAddress" placeholder="Rua, Avenida, etc." onblur="checkAddressLocation()" oninput="checkAddressLocation()" required></div><div class="form-field"><label>Número <span>*</span></label><input type="text" id="checkoutNumber" placeholder="Número" onblur="checkAddressLocation()" oninput="checkAddressLocation()" required></div></div><div class="form-grid-2" style="margin-top:18px"><div class="form-field"><label>Complemento</label><input type="text" id="checkoutComplement" placeholder="Apartamento, referência"></div><div class="form-field"><label>Bairro <span>*</span></label><input type="text" id="checkoutDistrict" placeholder="Bairro" onblur="checkAddressLocation()" oninput="checkAddressLocation()" required></div></div><div id="deliveryEstimate" class="delivery-estimate" style="display:none;"></div></div>' +
+                '<div class="checkout-card"><h2><i class="fas fa-comment"></i> Observações do Pedido</h2><div class="form-field"><textarea id="orderNotes" placeholder="Alguma observação especial para o pedido? (opcional)"></textarea></div></div>' +
+                '</div>' +
+                '<div class="checkout-sidebar"><div class="summary-card">' +
+                '<h3 class="summary-title">Resumo do Pedido</h3>' +
+                '<div class="delivery-info"><i class="fas fa-truck"></i><span>' + freightMessage + '</span></div>' +
+                '<div class="summary-items">' + summaryItems + '</div>' +
+                '<div class="summary-row"><span>Subtotal</span><span>R$ ' + subtotal.toFixed(2).replace('.', ',') + '</span></div>' +
+                '<div class="summary-row"><span>Frete</span><span>' + (freight === 0 ? 'Grátis' : 'R$ ' + freight.toFixed(2).replace('.', ',')) + '</span></div>' +
+                '<div class="summary-total"><span>Total</span><span>R$ ' + total.toFixed(2).replace('.', ',') + '</span></div>' +
+                '<div id="accountSection">' +
+                '<div class="account-prompt" id="accountPrompt">' +
+                '<p><i class="fas fa-user-plus"></i> <span id="accountPromptText">Crie uma conta para continuar</span></p>' +
+                '<button class="create-account-btn" onclick="openCreateAccount()"><i class="fas fa-user-plus"></i> Criar Conta</button>' +
+                '</div>' +
+                '<div class="account-logged" id="accountLogged" style="display:none;">' +
+                '<a href="my-account.html" style="text-decoration:none;color:inherit;"><p><i class="fas fa-check-circle"></i> <span id="loggedUserName"></span></p></a>' +
+                '</div>' +
+                '</div>' +
+                '<div class="payment-section"><h3><i class="fas fa-credit-card"></i> Forma de Pagamento</h3>' +
+                '<div class="payment-options">' +
+                '<label class="payment-option selected"><input type="radio" name="payment" value="cartao" checked><div class="payment-icon"><i class="fas fa-credit-card"></i></div><div class="payment-info"><div class="payment-name">Cartão de Crédito</div></div><div class="payment-check"><i class="fas fa-check"></i></div></label>' +
+                '<label class="payment-option"><input type="radio" name="payment" value="pix"><div class="payment-icon"><i class="fas fa-qrcode"></i></div><div class="payment-info"><div class="payment-name">PIX</div><div class="payment-desc">Pagamento instantâneo</div></div><div class="payment-check"><i class="fas fa-check"></i></div></label>' +
+                '<label class="payment-option"><input type="radio" name="payment" value="debito"><div class="payment-icon"><i class="fas fa-credit-card"></i></div><div class="payment-info"><div class="payment-name">Cartão de Débito</div><div class="payment-desc">Débito à vista</div></div><div class="payment-check"><i class="fas fa-check"></i></div></label>' +
+                '</div></div>' +
+                '<div id="cardData" class="card-data">' +
+                '<h3><i class="fas fa-credit-card"></i> Dados do Cartão</h3>' +
+                '<div class="card-fields">' +
+                '<div class="form-field full-width card-number-wrapper"><label>Número do Cartão <span>*</span></label><input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19"></div>' +
+                '<div class="form-field full-width"><label>Nome do Titular <span>*</span></label><input type="text" id="cardHolder" placeholder="Nome impresso no cartão"></div>' +
+                '<div class="form-field"><label>CPF do Titular <span>*</span></label><input type="text" id="cardCpf" placeholder="000.000.000-00" maxlength="14"></div>' +
+                '<div class="form-field"><label>Validade <span>*</span></label><input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5"></div>' +
+                '<div class="form-field"><label>CVV <span>*</span></label><input type="text" id="cardCvv" placeholder="123" maxlength="4"></div>' +
+                '</div>' +
+                '</div>' +
+                '<button class="finalize-btn" onclick="finalizeOrder()"><i class="fas fa-check-circle"></i> Finalizar Pedido</button>' +
+                '<div class="security-badges"><div class="security-badge"><i class="fas fa-lock"></i><span>Compra Segura</span></div><div class="security-badge"><i class="fas fa-shield-alt"></i><span>Dados Protegidos</span></div></div>' +
+                '</div></div></div>';
+
+            setupListeners();
+            updateAccountSection();
+            populateUserData();
+        }
+
+        function populateUserData() {
+            if (currentUser) {
+                var nameInput = document.getElementById('checkoutName');
+                var phoneInput = document.getElementById('checkoutPhone');
+                var emailInput = document.getElementById('checkoutEmail');
+                if (nameInput && currentUser.name) nameInput.value = currentUser.name;
+                if (phoneInput && currentUser.phone) phoneInput.value = currentUser.phone;
+                if (emailInput && currentUser.email) emailInput.value = currentUser.email;
+            }
+        }
+
+        function updateCartItem(productId, change) {
+            var itemIndex = -1;
+            for (var i = 0; i < cart.length; i++) {
+                if (cart[i].id === productId) {
+                    itemIndex = i;
+                    break;
+                }
+            }
+            
+            if (itemIndex !== -1) {
+                cart[itemIndex].quantity += change;
+                
+                if (cart[itemIndex].quantity <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+                
+                localStorage.setItem('cart', JSON.stringify(cart));
+                renderCheckout();
+            }
+        }
+
+        function removeCartItem(productId) {
+            cart = cart.filter(function(item) { return item.id !== productId; });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCheckout();
+            showToast('Produto removido do carrinho');
+        }
+
+        function setupListeners() {
+            var options = document.querySelectorAll('.payment-option');
+            for (var i = 0; i < options.length; i++) {
+                options[i].addEventListener('click', function() {
+                    for (var j = 0; j < options.length; j++) {
+                        options[j].classList.remove('selected');
+                    }
+                    this.classList.add('selected');
+                    var radio = this.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = true;
+                    
+                    var cardData = document.getElementById('cardData');
+                    var selectedPayment = document.querySelector('input[name="payment"]:checked');
+                    if (selectedPayment && (selectedPayment.value === 'cartao' || selectedPayment.value === 'debito')) {
+                        if (cardData) cardData.style.display = 'block';
+                    } else {
+                        if (cardData) cardData.style.display = 'none';
+                    }
+                });
+            }
+            
+            var cepInput = document.getElementById('checkoutCep');
+            if (cepInput) {
+                cepInput.addEventListener('blur', function() {
+                    var cep = this.value.replace(/\D/g, '');
+                    if (cep.length === 8) {
+                        cepValidating = true;
+                        var spNotice = document.getElementById('spNotice');
+                        var spNoticeText = document.getElementById('spNoticeText');
+                        if (spNotice && spNoticeText) {
+                            spNotice.classList.remove('sp-confirmed');
+                            spNotice.classList.remove('sp-error');
+                            spNoticeText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Buscando CEP...';
+                        }
+                        fetch('https://viacep.com.br/ws/' + cep + '/json/')
+                            .then(function(response) { return response.json(); })
+                            .then(function(data) {
+                                cepValidating = false;
+                                if (!data.erro) {
+                                    var cityInput = document.getElementById('checkoutCity');
+                                    var stateSelect = document.getElementById('checkoutState');
+                                    var districtInput = document.getElementById('checkoutDistrict');
+                                    var addressInput = document.getElementById('checkoutAddress');
+                                    if (cityInput) cityInput.value = data.localidade || '';
+                                    if (stateSelect) stateSelect.value = data.uf || 'SP';
+                                    if (districtInput) districtInput.value = data.bairro || '';
+                                    if (addressInput) addressInput.value = data.logradouro || '';
+                                    
+                                    if (data.uf === 'SP') {
+                                        cepValidated = true;
+                                    } else {
+                                        cepValidated = false;
+                                    }
+                                    checkAddressLocation();
+                                } else {
+                                    cepValidated = false;
+                                    checkAddressLocation();
+                                }
+                            })
+                            .catch(function(err) {
+                                cepValidating = false;
+                                cepValidated = false;
+                                showToast('Erro ao buscar CEP');
+                                checkAddressLocation();
+                            });
+                    }
+                });
+            }
+        }
+
+        var cepValidated = false;
+        var cepValidating = false;
+
+        function checkAddressLocation() {
+            var state = document.getElementById('checkoutState');
+            if (!state) return;
+            
+            var stateValue = state.value;
+            var spNotice = document.getElementById('spNotice');
+            var spNoticeText = document.getElementById('spNoticeText');
+            var deliveryEstimate = document.getElementById('deliveryEstimate');
+
+            if (!spNotice || !spNoticeText) return;
+
+            if (!cepValidated && !cepValidating) {
+                spNotice.classList.remove('sp-confirmed');
+                spNotice.classList.remove('sp-error');
+                spNoticeText.innerHTML = '<i class="fas fa-info-circle"></i> Digite o CEP para validar o endereço';
+                if (deliveryEstimate) deliveryEstimate.style.display = 'none';
+                return;
+            }
+
+            if (stateValue && stateValue !== 'SP') {
+                spNotice.classList.remove('sp-confirmed');
+                spNotice.classList.add('sp-error');
+                spNoticeText.innerHTML = '<i class="fas fa-times-circle"></i> Desculpe, ainda não entregamos para este estado';
+                cepValidated = false;
+                if (deliveryEstimate) deliveryEstimate.style.display = 'none';
+                return;
+            }
+
+            if (stateValue === 'SP' && cepValidated) {
+                spNotice.classList.remove('sp-error');
+                spNotice.classList.add('sp-confirmed');
+                spNoticeText.innerHTML = '<i class="fas fa-check-circle"></i> Endereço validado! Entregamos no estado de São Paulo';
+                
+                if (deliveryEstimate) {
+                    var address = document.getElementById('checkoutAddress').value;
+                    var number = document.getElementById('checkoutNumber').value;
+                    var district = document.getElementById('checkoutDistrict').value;
+                    var city = document.getElementById('checkoutCity').value;
+                    if (address && number && district && city) {
+                        showDeliveryEstimate();
+                    }
+                }
+            }
+        }
+
+        function showDeliveryEstimate() {
+            var address = document.getElementById('checkoutAddress').value;
+            var number = document.getElementById('checkoutNumber').value;
+            var district = document.getElementById('checkoutDistrict').value;
+            var city = document.getElementById('checkoutCity').value;
+            var deliveryEstimate = document.getElementById('deliveryEstimate');
+            
+            if (!deliveryEstimate) return;
+            
+            if (address && number && district && city) {
+                var now = new Date();
+                var minTime = new Date(now.getTime() + 60 * 60 * 1000);
+                var maxTime = new Date(now.getTime() + 120 * 60 * 1000);
+
+                var formatTime = function(date) {
+                    var hours = date.getHours();
+                    var minutes = date.getMinutes();
+                    return (hours < 10 ? '0' + hours : hours) + 'h' + (minutes < 10 ? '0' + minutes : minutes);
+                };
+
+                deliveryEstimate.innerHTML = '<h4><i class="fas fa-truck"></i> Tempo de Entrega</h4>' +
+                    '<p>📍 <span class="distance">Distância: 3,4 km do estabelecimento</span></p>' +
+                    '<p>⏱️ A entrega será feita entre <span class="time">' + formatTime(minTime) + ' - ' + formatTime(maxTime) + '</span> após a confirmação do pagamento</p>' +
+                    '<p>📦 <strong>Previsão de chegada:</strong> ' + formatTime(minTime) + ' às ' + formatTime(maxTime) + '</p>';
+                deliveryEstimate.style.display = 'block';
+            } else {
+                deliveryEstimate.style.display = 'none';
+            }
+        }
+
+        function finalizeOrder() {
+            var name = document.getElementById('checkoutName').value;
+            var phone = document.getElementById('checkoutPhone').value;
+            var email = document.getElementById('checkoutEmail').value;
+            var cep = document.getElementById('checkoutCep').value;
+            var city = document.getElementById('checkoutCity').value;
+            var state = document.getElementById('checkoutState').value;
+            var address = document.getElementById('checkoutAddress').value;
+            var number = document.getElementById('checkoutNumber').value;
+            var complement = document.getElementById('checkoutComplement').value;
+            var district = document.getElementById('checkoutDistrict').value;
+            var notes = document.getElementById('orderNotes').value;
+            var payment = document.querySelector('input[name="payment"]:checked').value;
+
+            if (!name || !phone || !email || !cep || !city || !state || !address || !number || !district) {
+                showToast('Preencha todos os campos obrigatórios');
+                return;
+            }
+
+            if (state !== 'SP') {
+                showToast('Entregamos apenas no estado de São Paulo');
+                return;
+            }
+
+            if (!currentUser) {
+                showToast('É necessário criar uma conta parafinalizar o pedido');
+                openCreateAccount();
+                return;
+            }
+
+            var subtotal = 0;
+            for (var i = 0; i < cart.length; i++) {
+                subtotal += cart[i].price * cart[i].quantity;
+            }
+            var freight = subtotal > 199 ? 0 : 25;
+            var total = subtotal + freight;
+
+            var orderNumber = 'ADG' + Math.floor(Math.random() * 1000000);
+            
+            var order = {
+                orderNumber: orderNumber,
+                date: new Date().toISOString(),
+                customer: { name: name, phone: phone, email: (email || '').trim().toLowerCase() },
+                address: { cep: cep, city: city, state: state, address: address, number: number, complement: complement, district: district },
+                items: cart,
+                subtotal: subtotal,
+                freight: freight,
+                total: total,
+                payment: payment,
+                notes: notes,
+                status: 'Pendente'
+            };
+
+            var orders = [];
+            try { orders = JSON.parse(localStorage.getItem('orders')) || []; } catch(e) { orders = []; }
+            
+            orders = orders.map(function(o) {
+                if (o.customer && o.customer.email) {
+                    o.customer.email = o.customer.email.trim().toLowerCase();
+                }
+                return o;
+            });
+            
+            orders.push(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+
+            localStorage.removeItem('cart');
+
+            if (payment === 'pix') {
+                document.getElementById('pixAmount').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+                document.getElementById('pixModal').classList.add('active');
+            } else {
+                var cardNumber = document.getElementById('cardNumber').value;
+                var cardHolder = document.getElementById('cardHolder').value;
+                var cardCpf = document.getElementById('cardCpf').value;
+                var cardExpiry = document.getElementById('cardExpiry').value;
+                var cardCvv = document.getElementById('cardCvv').value;
+
+                if (!cardNumber || !cardHolder || !cardCpf || !cardExpiry || !cardCvv) {
+                    showToast('Preencha os dados do cartão');
+                    return;
+                }
+
+                document.getElementById('processingModal').style.display = 'flex';
+                
+                setTimeout(function() {
+                    document.getElementById('processingModal').style.display = 'none';
+                    var failModal = document.getElementById('cardFailModal');
+                    failModal.style.display = 'flex';
+                }, 5000);
+            }
+        }
+
+        function updatePaymentState() {
+            var paymentOptions = document.querySelectorAll('.payment-option');
+            var cardData = document.getElementById('cardData');
+            
+            if (currentUser) {
+                for (var i = 0; i < paymentOptions.length; i++) {
+                    paymentOptions[i].style.opacity = '1';
+                    paymentOptions[i].style.pointerEvents = 'auto';
+                }
+            } else {
+                for (var j = 0; j < paymentOptions.length; j++) {
+                    paymentOptions[j].style.opacity = '0.5';
+                    paymentOptions[j].style.pointerEvents = 'none';
+                }
+                if (cardData) cardData.style.display = 'none';
+            }
+        }
+
+        function closePixModal() {
+            document.getElementById('pixModal').classList.remove('active');
+            window.location.href = 'order-success.html';
+        }
+
+        function copyPixKey() {
+            var pixKey = document.getElementById('pixKey').textContent;
+            navigator.clipboard.writeText(pixKey).then(function() {
+                showToast('Chave PIX copiada!');
+            });
+        }
+
+        function confirmPayment() {
+            window.location.href = 'order-success.html';
+        }
+
+        function closeCardFailModal() {
+            document.getElementById('cardFailModal').style.display = 'none';
+        }
+
+        function retryCardPayment() {
+            closeCardFailModal();
+            document.getElementById('processingModal').style.display = 'flex';
+            setTimeout(function() {
+                document.getElementById('processingModal').style.display = 'none';
+                var failModal = document.getElementById('cardFailModal');
+                failModal.style.display = 'flex';
+            }, 5000);
+        }
+
+        function usePixInstead() {
+            closeCardFailModal();
+            var pixOption = document.querySelector('input[value="pix"]');
+            var pixLabel = pixOption.closest('.payment-option');
+            pixLabel.click();
+            
+            var subtotal = 0;
+            for (var i = 0; i < cart.length; i++) {
+                subtotal += cart[i].price * cart[i].quantity;
+            }
+            var freight = subtotal > 199 ? 0 : 25;
+            var total = subtotal + freight;
+            
+            document.getElementById('pixAmount').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+            document.getElementById('pixModal').classList.add('active');
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', renderCheckout);
+        } else {
+            renderCheckout();
+        }
+    </script>
+</body>
+</html>

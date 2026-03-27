@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atacadista do Carlinhos - Artigos de Tabacaria & Bebidas</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-store"></i>
+                <span>Atacadista do Carlinhos</span>
+            </a>
+            <nav class="nav">
+                <a href="#home" class="nav-link active">Início</a>
+                <a href="#bebidas" class="nav-link">Bebidas</a>
+                <a href="#tabacaria" class="nav-link">Tabacaria</a>
+                <a href="#combos" class="nav-link">Combos</a>
+                <a href="catalog.html" class="nav-link">Catálogo</a>
+                <a href="my-account.html" class="nav-link">Minha Conta</a>
+                <a href="#contato" class="nav-link">Contato</a>
+            </nav>
+            <div class="header-actions">
+                <a href="my-account.html" class="user-greeting" id="userGreeting" style="display:none;">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="greetingName">Olá</span>
+                </a>
+                <button class="search-btn" onclick="toggleSearch()">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button class="cart-btn" onclick="toggleCart()">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+                <button class="user-btn" onclick="toggleUserMenu()">
+                    <i class="fas fa-user"></i>
+                </button>
+                <button class="menu-toggle" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        <div class="search-bar" id="searchBar">
+            <input type="text" placeholder="Buscar produtos..." id="searchInput">
+            <button onclick="searchProducts()"><i class="fas fa-search"></i></button>
+        </div>
+    </header>
+
+    <div class="user-menu" id="userMenu">
+        <div class="user-content" id="userContent">
+            <button class="login-btn" onclick="openModal('loginModal')">Entrar</button>
+            <button class="register-btn" onclick="openModal('registerModal')">Criar Conta</button>
+        </div>
+        <div class="user-logged" id="userLogged" style="display: none;">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="userName">Usuário</span>
+            </div>
+            <button onclick="logout()">Sair</button>
+        </div>
+    </div>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>Experiência Premium em Tabacaria & Bebidas</h1>
+            <p>Os melhores produtos para sua momentos de descontração</p>
+            <div class="hero-buttons">
+                <a href="#bebidas" class="btn btn-primary">Ver Bebidas</a>
+                <a href="#tabacaria" class="btn btn-secondary">Ver Tabacaria</a>
+            </div>
+        </div>
+        <div class="hero-overlay"></div>
+    </section>
+
+    <section class="categories">
+        <div class="container">
+            <div class="category-grid">
+                <div class="category-card" onclick="window.location.href='catalog.html?category=bebidas'">
+                    <i class="fas fa-store"></i>
+                    <span>Bebidas</span>
+                </div>
+                <div class="category-card" onclick="window.location.href='catalog.html?category=tabacaria'">
+                    <i class="fas fa-smog"></i>
+                    <span>Tabacaria</span>
+                </div>
+                <div class="category-card" onclick="window.location.href='catalog.html?category=combos'">
+                    <i class="fas fa-gift"></i>
+                    <span>Combos</span>
+                </div>
+                <div class="category-card" onclick="filterCategory('tabacaria')">
+                    <i class="fas fa-smog"></i>
+                    <span>Tabacaria</span>
+                </div>
+                <div class="category-card" onclick="filterCategory('combos')">
+                    <i class="fas fa-gift"></i>
+                    <span>Combos</span>
+                </div>
+                <div class="category-card" onclick="window.location.href='catalog.html?category=ofertas'">
+                    <i class="fas fa-tag"></i>
+                    <span>Ofertas Imperdíveis</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="products-section" id="bebidas">
+        <div class="container">
+            <div class="section-header">
+                <h2><i class="fas fa-store"></i> Bebidas Premium</h2>
+                <p>As melhores garrafas para sua coleção</p>
+            </div>
+            <div class="products-grid" id="bebidasGrid">
+            </div>
+            <div class="view-all-container">
+                <a href="catalog.html?category=bebidas" class="view-all-btn">
+                    <i class="fas fa-eye"></i> Ver Todos os Produtos
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="products-section" id="tabacaria">
+        <div class="container">
+            <div class="section-header">
+                <h2><i class="fas fa-smog"></i> Artigos de Tabacaria</h2>
+                <p>Qualidade para seu narguilé</p>
+            </div>
+            <div class="products-grid" id="tabacariaGrid">
+            </div>
+            <div class="view-all-container">
+                <a href="catalog.html?category=tabacaria" class="view-all-btn">
+                    <i class="fas fa-eye"></i> Ver Todos os Produtos
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="products-section" id="combos">
+        <div class="container">
+            <div class="section-header">
+                <h2><i class="fas fa-gift"></i> Combos Especiais</h2>
+                <p>Pacotes completos para seu momento perfeito</p>
+            </div>
+            <div class="products-grid" id="combosGrid">
+            </div>
+            <div class="view-all-container">
+                <a href="catalog.html?category=combos" class="view-all-btn">
+                    <i class="fas fa-eye"></i> Ver Todos os Produtos
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="newsletter">
+        <div class="container">
+            <div class="newsletter-content">
+                <h3>Receba nossas ofertas</h3>
+                <p>Cadastre-se e seja o primeiro a saber sobre novidades e promoções</p>
+                <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+                    <input type="email" placeholder="Seu e-mail" required>
+                    <button type="submit">Inscrever-se</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer" id="contato">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h4>Atacadista do Carlinhos</h4>
+                    <p>Sua tabacaria de confiança com os melhores produtos do mercado.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Links Rápidos</h4>
+                    <ul>
+                        <li><a href="#home">Início</a></li>
+                        <li><a href="#bebidas">Bebidas</a></li>
+                        <li><a href="#tabacaria">Tabacaria</a></li>
+                        <li><a href="#combos">Combos</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contato</h4>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> Endereço da Loja</li>
+                        <li><i class="fab fa-whatsapp"></i> (11) 92469-4745</li>
+                        <li><i class="fas fa-envelope"></i> contato@adegapremium.com</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Horário de Funcionamento</h4>
+                    <ul>
+                        <li>Seg - Sex: 10h às 22h</li>
+                        <li>Sáb - Dom: 11h às 23h</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Atacadista do Carlinhos. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>Seu Carrinho</h3>
+            <button onclick="toggleCart()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p class="empty-cart">Seu carrinho está vazio</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">R$ 0,00</span>
+            </div>
+            <button class="checkout-btn" onclick="openCheckout()">Finalizar Pedido</button>
+        </div>
+    </div>
+
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('loginModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Fazer Login</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>E-mail</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Entrar</button>
+            </form>
+            <p class="modal-footer-text">Não tem conta? <a href="#" onclick="switchModal('loginModal', 'registerModal')">Criar conta</a></p>
+        </div>
+    </div>
+
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('registerModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Criar Conta</h2>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Nome Completo</label>
+                    <input type="text" id="registerName" required>
+                </div>
+                <div class="form-group">
+                    <label>E-mail</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="tel" id="registerPhone" required>
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="registerPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Criar Conta</button>
+            </form>
+            <p class="modal-footer-text">Já tem conta? <a href="#" onclick="switchModal('registerModal', 'loginModal')">Entrar</a></p>
+        </div>
+    </div>
+
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content checkout-modal">
+            <button class="modal-close" onclick="closeModal('checkoutModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Finalizar Pedido</h2>
+            <form onsubmit="handleCheckout(event)">
+                <div class="form-section">
+                    <h3><i class="fas fa-user"></i> Dados Pessoais</h3>
+                    <div class="form-group">
+                        <label>Nome Completo</label>
+                        <input type="text" id="checkoutName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Telefone</label>
+                        <input type="tel" id="checkoutPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>E-mail</label>
+                        <input type="email" id="checkoutEmail" required>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <h3><i class="fas fa-map-marker-alt"></i> Endereço de Entrega <span style="font-size:0.8rem; color:#e94560; font-weight:500;">(Todo Estado de São Paulo)</span></h3>
+                    <p style="font-size:0.85rem; color:#666; margin-bottom:15px;"><i class="fas fa-info-circle"></i> Entregamos apenas para o estado de São Paulo</p>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>CEP</label>
+                            <input type="text" id="checkoutCep" onblur="fetchAddress()" placeholder="00000-000" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Cidade</label>
+                            <input type="text" id="checkoutCity" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Estado</label>
+                            <select id="checkoutState" required>
+                                <option value="SP" selected>São Paulo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Endereço</label>
+                        <input type="text" id="checkoutAddress" placeholder="Rua, Avenida, etc." required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Número</label>
+                            <input type="text" id="checkoutNumber" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Complemento</label>
+                            <input type="text" id="checkoutComplement">
+                        </div>
+                        <div class="form-group">
+                            <label>Bairro</label>
+                            <input type="text" id="checkoutDistrict" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <h3><i class="fas fa-money-check-alt"></i> Forma de Pagamento</h3>
+                    <div class="payment-options">
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="cartao" checked>
+                            <span><i class="fas fa-credit-card"></i> Cartão</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="pix">
+                            <span><i class="fas fa-qrcode"></i> PIX</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="dinheiro">
+                            <span><i class="fas fa-money-bill"></i> Dinheiro</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="checkout-summary">
+                    <div class="summary-item">
+                        <span>Subtotal:</span>
+                        <span id="checkoutSubtotal">R$ 0,00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Frete:</span>
+                        <span id="checkoutFrete">R$ 0,00</span>
+                    </div>
+                    <div class="summary-total">
+                        <span>Total:</span>
+                        <span id="checkoutTotal">R$ 0,00</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Confirmar Pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <span id="toastMessage"></span>
+    </div>
+
+    <script src="script.js"></script>
+
+    <div class="floating-cart" id="floatingCart" onclick="toggleCart()">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="floating-cart-count" id="floatingCartCount">0</span>
+    </div>
+    <a href="https://wa.me/5511924694745?text=Olá%20tenho%20uma%20duvida%20sobre%20meu%20pedido" class="floating-whatsapp" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido Confirmado - Atacadista do Carlinhos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a1a2e;
+            --secondary-color: #16213e;
+            --accent-color: #e94560;
+            --gold-color: #d4af37;
+            --success-color: #28a745;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+        }
+
+        .success-header {
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+            padding: 60px 0;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .success-header > a {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            opacity: 0.9;
+            transition: opacity 0.3s;
+        }
+
+        .success-header > a:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        .success-header i {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .success-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .success-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .order-info {
+            max-width: 600px;
+            margin: -40px auto 30px;
+            padding: 0 20px;
+        }
+
+        .order-number-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        .order-number-card h2 {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+
+        .order-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            letter-spacing: 3px;
+        }
+
+        .order-number-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .order-details-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .order-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .order-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .order-section h3 {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .order-section h3 i { color: var(--gold-color); }
+
+        .order-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .order-item-name {
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+
+        .order-item-qty {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .order-item-price {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .order-summary {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .order-summary-row {
+            display: flex;
+            justify-content: space-between;
+            color: #555;
+        }
+
+        .order-summary-row span:first-child { font-weight: 500; }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            padding-top: 15px;
+            margin-top: 15px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .order-total span:last-child { color: var(--accent-color); }
+
+        .customer-info p {
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .customer-info i { color: var(--gold-color); margin-right: 8px; }
+
+        .delivery-info p {
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .delivery-info i { color: var(--gold-color); margin-right: 8px; }
+
+        .home-btn {
+            display: block;
+            max-width: 300px;
+            margin: 30px auto;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--accent-color), #d13652);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.3);
+        }
+
+        .home-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(233, 69, 96, 0.4);
+        }
+
+        .home-btn i { margin-right: 8px; }
+
+        .whatsapp-btn {
+            display: block;
+            max-width: 300px;
+            margin: 0 auto 30px;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(37, 211, 102, 0.3);
+        }
+
+        .whatsapp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(37, 211, 102, 0.4);
+        }
+
+        .whatsapp-btn i { margin-right: 8px; }
+
+        .user-greeting {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            color: white;
+            font-weight: 500;
+            font-size: 0.95rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .user-greeting:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .user-greeting i {
+            color: var(--gold-color);
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="success-header">
+        <a href="my-account.html" style="position:absolute;top:20px;left:20px;color:white;text-decoration:none;font-size:1.2rem;">
+            <i class="fas fa-user-circle"></i> Minha Conta
+        </a>
+        <a href="my-account.html" class="user-greeting" id="userGreeting" style="display:none;">
+            <i class="fas fa-user-circle"></i>
+            <span id="greetingName">Olá</span>
+        </a>
+        <i class="fas fa-check-circle"></i>
+        <h1>Pedido Confirmado!</h1>
+        <p>Obrigado pela sua compra</p>
+    </div>
+
+    <div class="order-info">
+        <div class="order-number-card">
+            <h2>Número do Pedido</h2>
+            <div class="order-number" id="orderNumber">---</div>
+            <div class="order-number-label">Guarde este número para acompanhar seu pedido</div>
+        </div>
+
+        <div class="order-details-card">
+            <div class="order-section">
+                <h3><i class="fas fa-box"></i> Produtos</h3>
+                <div class="order-items" id="orderItems"></div>
+            </div>
+
+            <div class="order-section">
+                <h3><i class="fas fa-receipt"></i> Resumo</h3>
+                <div class="order-summary">
+                    <div class="order-summary-row">
+                        <span>Subtotal</span>
+                        <span id="orderSubtotal">R$ 0,00</span>
+                    </div>
+                    <div class="order-summary-row">
+                        <span>Frete</span>
+                        <span id="orderFrete">R$ 0,00</span>
+                    </div>
+                    <div class="order-total">
+                        <span>Total</span>
+                        <span id="orderTotal">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-section">
+                <h3><i class="fas fa-user"></i> Dados do Cliente</h3>
+                <div class="customer-info" id="customerInfo"></div>
+            </div>
+
+            <div class="order-section">
+                <h3><i class="fas fa-map-marker-alt"></i> Endereço de Entrega</h3>
+                <div class="delivery-info" id="deliveryInfo"></div>
+            </div>
+
+            <div class="order-section">
+                <h3><i class="fas fa-credit-card"></i> Forma de Pagamento</h3>
+                <div class="customer-info" id="paymentInfo"></div>
+            </div>
+        </div>
+
+        <a href="index.html" class="home-btn"><i class="fas fa-home"></i> Voltar para a Loja</a>
+    </div>
+
+    <script>
+        function getOrderData() {
+            var orderData = localStorage.getItem('lastOrder');
+            if (orderData) {
+                return JSON.parse(orderData);
+            }
+            return null;
+        }
+
+        function renderOrderConfirmation() {
+            var order = getOrderData();
+            
+            if (!order) {
+                document.querySelector('.order-number-card').innerHTML = '<h2>Pedido não encontrado</h2><p>Você será redirecionado para a loja...</p>';
+                setTimeout(function() { window.location.href = 'index.html'; }, 3000);
+                return;
+            }
+
+            document.getElementById('orderNumber').textContent = order.orderNumber || '#' + order.id;
+
+            var itemsHTML = '';
+            for (var i = 0; i < order.items.length; i++) {
+                var item = order.items[i];
+                itemsHTML += '<div class="order-item">' +
+                    '<div><span class="order-item-name">' + item.name + '</span> <span class="order-item-qty">(' + item.quantity + 'x)</span></div>' +
+                    '<span class="order-item-price">R$ ' + (item.price * item.quantity).toFixed(2).replace('.', ',') + '</span>' +
+                    '</div>';
+            }
+            document.getElementById('orderItems').innerHTML = itemsHTML;
+
+            document.getElementById('orderSubtotal').textContent = 'R$ ' + order.subtotal.toFixed(2).replace('.', ',');
+            document.getElementById('orderFrete').textContent = order.freight === 0 ? 'Grátis' : 'R$ ' + order.freight.toFixed(2).replace('.', ',');
+            document.getElementById('orderTotal').textContent = 'R$ ' + order.total.toFixed(2).replace('.', ',');
+
+            document.getElementById('customerInfo').innerHTML = 
+                '<p><i class="fas fa-user"></i> ' + order.customer.name + '</p>' +
+                '<p><i class="fas fa-phone"></i> ' + order.customer.phone + '</p>' +
+                '<p><i class="fas fa-envelope"></i> ' + order.customer.email + '</p>';
+
+            document.getElementById('deliveryInfo').innerHTML = 
+                '<p><i class="fas fa-map-pin"></i> ' + order.address.address + ', ' + order.address.number + '</p>' +
+                '<p><i class="fas fa-map"></i> ' + order.address.district + ', ' + order.address.city + ' - ' + order.address.state + '</p>' +
+                '<p><i class="fas fa-mail-bulk"></i> CEP: ' + order.address.cep + '</p>';
+
+            var paymentText = '';
+            if (order.payment === 'pix') paymentText = 'PIX';
+            else if (order.payment === 'cartao') paymentText = 'Cartão de Crédito';
+            else if (order.payment === 'debito') paymentText = 'Cartão de Débito';
+            
+            document.getElementById('paymentInfo').innerHTML = '<p><i class="fas fa-money-check-alt"></i> ' + paymentText + '</p>';
+        }
+
+        function updateUserGreeting() {
+            var userGreeting = document.getElementById('userGreeting');
+            var greetingName = document.getElementById('greetingName');
+            var currentUser = null;
+            try { currentUser = JSON.parse(localStorage.getItem('user')) || null; } catch(e) { currentUser = null; }
+            if (currentUser && userGreeting) {
+                userGreeting.style.display = 'flex';
+                greetingName.textContent = 'Olá, ' + currentUser.name.split(' ')[0];
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUserGreeting();
+            renderOrderConfirmation();
+        });
+    </script>
+</body>
+</html>

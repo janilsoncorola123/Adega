@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Conta - Atacadista do Carlinhos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a1a2e;
+            --secondary-color: #16213e;
+            --accent-color: #e94560;
+            --gold-color: #d4af37;
+            --success-color: #28a745;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+        }
+
+        .account-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 25px 0;
+            color: white;
+        }
+
+        .account-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .logo-area i { color: var(--gold-color); font-size: 1.4rem; }
+
+        .account-nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        .account-nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .account-nav a:hover, .account-nav a.active {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .account-content {
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .login-section {
+            max-width: 450px;
+            margin: 60px auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .login-section h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+        }
+
+        .form-field {
+            margin-bottom: 20px;
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+
+        .form-field input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-field input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent-color), #d13652);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .register-link a {
+            color: var(--accent-color);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .register-link a:hover { text-decoration: underline; }
+
+        .account-info-section {
+            display: none;
+        }
+
+        .account-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .account-grid { grid-template-columns: 1fr; }
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .info-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .info-card h3 i { color: var(--gold-color); }
+
+        .profile-info p {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .profile-info p:last-child { border-bottom: none; }
+
+        .profile-info strong {
+            color: var(--primary-color);
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .profile-info span {
+            color: #555;
+            font-size: 1rem;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 14px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border: 3px solid var(--primary-color);
+            margin-bottom: 25px;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .order-id {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .order-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .order-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .order-status.pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .order-status.confirmed {
+            background: rgba(40, 167, 69, 0.2);
+            color: var(--success-color);
+        }
+
+        .order-status.delivered {
+            background: rgba(23, 162, 184, 0.2);
+            color: #17a2b8;
+        }
+
+        .order-products {
+            margin-bottom: 20px;
+        }
+
+        .order-product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .order-product-item:last-child { border-bottom: none; }
+
+        .order-product-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .order-product-name {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .order-product-qty {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .order-product-price {
+            color: var(--accent-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .order-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .order-section h4 {
+            color: var(--primary-color);
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .order-section h4 i {
+            color: var(--gold-color);
+        }
+
+        .order-section p {
+            color: #555;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .order-section p strong {
+            color: var(--primary-color);
+        }
+
+        .order-address {
+            color: #555;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .order-address i {
+            color: var(--gold-color);
+            margin-right: 8px;
+        }
+
+        .order-notes {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .order-notes i {
+            color: #ffc107;
+            margin-right: 8px;
+        }
+
+        .order-notes strong {
+            color: var(--primary-color);
+        }
+
+        .order-totals {
+            padding-top: 15px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .order-total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .order-total-row.final {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .order-total-row.final span:last-child {
+            color: var(--accent-color);
+        }
+
+        .whatsapp-order-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+            margin-top: 20px;
+            box-sizing: border-box;
+        }
+
+        .whatsapp-order-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
+        }
+
+        .whatsapp-order-btn i {
+            margin-right: 8px;
+        }
+
+        .empty-orders {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-orders i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--primary-color);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 10px;
+            z-index: 4000;
+            transition: all 0.3s;
+            opacity: 0;
+        }
+
+        .toast.active { transform: translateX(-50%) translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="account-header">
+        <div class="container">
+            <div class="logo-area">
+                <i class="fas fa-store"></i>
+                <span>Atacadista do Carlinhos</span>
+            </div>
+            <nav class="account-nav">
+                <a href="index.html"><i class="fas fa-home"></i> Início</a>
+                <a href="#" id="navOrders" onclick="showOrders()" style="display:none;">Meus Pedidos</a>
+                <a href="#" id="navProfile" onclick="showProfile()" style="display:none;">Meu Perfil</a>
+                <a href="#" id="navLogout" onclick="logout()" style="display:none;">Sair</a>
+            </nav>
+        </div>
+    </div>
+
+    <div class="account-content">
+        <div class="login-section" id="loginSection">
+            <h2><i class="fas fa-user-circle"></i> Entrar na Minha Conta</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-field">
+                    <label>E-mail</label>
+                    <input type="email" id="loginEmail" placeholder="seu@email.com" required>
+                </div>
+                <div class="form-field">
+                    <label>Senha</label>
+                    <input type="password" id="loginPassword" placeholder="Sua senha" required>
+                </div>
+                <button type="submit" class="submit-btn"><i class="fas fa-sign-in-alt"></i> Entrar</button>
+            </form>
+            <p class="register-link">Não tem conta? <a href="#" onclick="showRegister()">Criar conta</a></p>
+        </div>
+
+        <div class="register-section" id="registerSection" style="display:none;">
+            <div class="login-section">
+                <h2><i class="fas fa-user-plus"></i> Criar Conta</h2>
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-field">
+                        <label>Nome Completo</label>
+                        <input type="text" id="registerName" placeholder="Digite seu nome completo" required>
+                    </div>
+                    <div class="form-field">
+                        <label>E-mail</label>
+                        <input type="email" id="registerEmail" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Telefone</label>
+                        <input type="tel" id="registerPhone" placeholder="(00) 00000-0000" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Senha</label>
+                        <input type="password" id="registerPassword" placeholder="Mínimo 6 caracteres" required>
+                    </div>
+                    <button type="submit" class="submit-btn"><i class="fas fa-user-plus"></i> Criar Conta</button>
+                </form>
+                <p class="register-link">Já tem conta? <a href="#" onclick="showLogin()">Entrar</a></p>
+            </div>
+        </div>
+
+        <div class="account-info-section" id="accountSection">
+            <div class="account-grid">
+                <div class="info-card">
+                    <h3><i class="fas fa-user"></i> Dados Pessoais</h3>
+                    <div class="profile-info">
+                        <p>
+                            <strong>Nome</strong>
+                            <span id="profileName">---</span>
+                        </p>
+                        <p>
+                            <strong>E-mail</strong>
+                            <span id="profileEmail">---</span>
+                        </p>
+                        <p>
+                            <strong>Telefone</strong>
+                            <span id="profilePhone">---</span>
+                        </p>
+                    </div>
+                    <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair da Conta</button>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-shopping-bag"></i> Meus Pedidos</h3>
+                    <div class="orders-list" id="ordersList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"><span id="toastMessage"></span></div>
+
+    <script>
+        var currentUser = null;
+
+        (function() {
+            try {
+                currentUser = JSON.parse(localStorage.getItem('user')) || null;
+                
+                var users = JSON.parse(localStorage.getItem('users')) || [];
+                var orders = JSON.parse(localStorage.getItem('orders')) || [];
+                var needsUpdate = false;
+                
+                users = users.map(function(u) {
+                    if (u.email !== u.email.trim().toLowerCase()) {
+                        u.email = u.email.trim().toLowerCase();
+                        needsUpdate = true;
+                    }
+                    return u;
+                });
+                
+                orders = orders.map(function(o) {
+                    if (o.customer && o.customer.email !== o.customer.email.trim().toLowerCase()) {
+                        o.customer.email = o.customer.email.trim().toLowerCase();
+                        needsUpdate = true;
+                    }
+                    return o;
+                });
+                
+                if (currentUser && currentUser.email !== currentUser.email.trim().toLowerCase()) {
+                    currentUser.email = currentUser.email.trim().toLowerCase();
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    needsUpdate = true;
+                }
+                
+                if (needsUpdate) {
+                    localStorage.setItem('users', JSON.stringify(users));
+                    localStorage.setItem('orders', JSON.stringify(orders));
+                }
+            } catch(e) {
+                currentUser = null;
+            }
+            checkLoginStatus();
+        })();
+
+        function checkLoginStatus() {
+            var loginSection = document.getElementById('loginSection');
+            var registerSection = document.getElementById('registerSection');
+            var accountSection = document.getElementById('accountSection');
+            var navOrders = document.getElementById('navOrders');
+            var navProfile = document.getElementById('navProfile');
+            var navLogout = document.getElementById('navLogout');
+
+            if (currentUser) {
+                loginSection.style.display = 'none';
+                registerSection.style.display = 'none';
+                accountSection.style.display = 'block';
+                navOrders.style.display = 'inline-flex';
+                navProfile.style.display = 'inline-flex';
+                navLogout.style.display = 'inline-flex';
+                
+                document.getElementById('profileName').textContent = currentUser.name;
+                document.getElementById('profileEmail').textContent = currentUser.email;
+                document.getElementById('profilePhone').textContent = currentUser.phone || 'Não informado';
+                
+                renderOrders();
+            } else {
+                loginSection.style.display = 'block';
+                accountSection.style.display = 'none';
+                navOrders.style.display = 'none';
+                navProfile.style.display = 'none';
+                navLogout.style.display = 'none';
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            var email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            var password = document.getElementById('loginPassword').value;
+
+            var users = [];
+            try { users = JSON.parse(localStorage.getItem('users')) || []; } catch(e) { users = []; }
+            
+            var foundUser = users.find(function(u) { return u.email === email && u.password === password; });
+
+            if (foundUser) {
+                currentUser = foundUser;
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                showToast('Bem-vindo, ' + currentUser.name.split(' ')[0] + '!');
+                checkLoginStatus();
+            } else {
+                showToast('E-mail ou senha incorretos');
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            var name = document.getElementById('registerName').value;
+            var email = document.getElementById('registerEmail').value.trim().toLowerCase();
+            var phone = document.getElementById('registerPhone').value;
+            var password = document.getElementById('registerPassword').value;
+
+            if (password.length < 6) {
+                showToast('A senha deve ter pelo menos 6 caracteres');
+                return;
+            }
+
+            var users = [];
+            try { users = JSON.parse(localStorage.getItem('users')) || []; } catch(e) { users = []; }
+            
+            if (users.find(function(u) { return u.email === email; })) {
+                showToast('E-mail já cadastrado');
+                return;
+            }
+
+            var newUser = { name: name, email: email, phone: phone, password: password };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            currentUser = newUser;
+            localStorage.setItem('user', JSON.stringify(currentUser));
+            
+            showToast('Conta criada com sucesso, ' + name.split(' ')[0] + '!');
+            checkLoginStatus();
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('user');
+            showToast('Você saiu da conta');
+            checkLoginStatus();
+        }
+
+        function showLogin() {
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('accountSection').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'block';
+            document.getElementById('accountSection').style.display = 'none';
+        }
+
+        function showOrders() {
+            document.getElementById('accountSection').style.display = 'block';
+            renderOrders();
+        }
+
+        function showProfile() {
+            document.getElementById('accountSection').style.display = 'block';
+        }
+
+        function renderOrders() {
+            var orders = [];
+            try { orders = JSON.parse(localStorage.getItem('orders')) || []; } catch(e) { orders = []; }
+            
+            orders = orders.map(function(o) {
+                if (o.customer && o.customer.email) {
+                    o.customer.email = o.customer.email.trim().toLowerCase();
+                }
+                return o;
+            });
+            
+            var userOrders = orders.filter(function(o) { return o.customer.email === (currentUser.email || '').trim().toLowerCase(); });
+
+            var ordersList = document.getElementById('ordersList');
+            
+            if (userOrders.length === 0) {
+                ordersList.innerHTML = '<div class="empty-orders"><i class="fas fa-box-open"></i><p>Você ainda não fez nenhum pedido</p></div>';
+                return;
+            }
+
+            var html = '';
+            for (var i = 0; i < userOrders.length; i++) {
+                var order = userOrders[i];
+                var statusClass = 'pending';
+                var statusText = 'Pendente';
+                
+                if (order.status === 'Confirmado') {
+                    statusClass = 'confirmed';
+                    statusText = 'Confirmado';
+                } else if (order.status === 'Entregue') {
+                    statusClass = 'delivered';
+                    statusText = 'Entregue';
+                }
+
+                var paymentText = '';
+                if (order.payment === 'pix') paymentText = 'PIX';
+                else if (order.payment === 'cartao') paymentText = 'Cartão de Crédito';
+                else if (order.payment === 'debito') paymentText = 'Cartão de Débito';
+
+                var itemsHTML = '';
+                for (var j = 0; j < order.items.length; j++) {
+                    var item = order.items[j];
+                    itemsHTML += '<div class="order-product-item">' +
+                        '<div class="order-product-details">' +
+                        '<span class="order-product-name">' + item.name + '</span>' +
+                        '<span class="order-product-qty">Qtd: ' + item.quantity + '</span>' +
+                        '</div>' +
+                        '<span class="order-product-price">R$ ' + item.price.toFixed(2).replace('.', ',') + ' (cada)</span>' +
+                        '</div>';
+                }
+
+                var addressHTML = '';
+                if (order.address) {
+                    addressHTML = '<div class="order-address"><i class="fas fa-map-marker-alt"></i> ' + 
+                        order.address.address + ', ' + order.address.number + ' - ' + 
+                        order.address.district + ', ' + order.address.city + ' - ' + order.address.state + 
+                        ' (CEP: ' + order.address.cep + ')</div>';
+                }
+
+                var notesHTML = '';
+                if (order.notes && order.notes.trim() !== '') {
+                    notesHTML = '<div class="order-notes"><i class="fas fa-comment"></i> <strong>Observação:</strong> ' + order.notes + '</div>';
+                }
+
+                html += '<div class="order-card">' +
+                    '<div class="order-header">' +
+                    '<div><span class="order-id">' + (order.orderNumber || '#' + order.id) + '</span> <span class="order-date">' + order.date + '</span></div>' +
+                    '<span class="order-status ' + statusClass + '">' + statusText + '</span>' +
+                    '</div>' +
+                    '<div class="order-section">' +
+                    '<h4><i class="fas fa-user"></i> Dados do Cliente</h4>' +
+                    '<p><strong>Nome:</strong> ' + order.customer.name + '</p>' +
+                    '<p><strong>Telefone:</strong> ' + order.customer.phone + '</p>' +
+                    '<p><strong>E-mail:</strong> ' + order.customer.email + '</p>' +
+                    '</div>' +
+                    '<div class="order-section">' +
+                    '<h4><i class="fas fa-box"></i> Produtos (' + order.items.length + ')</h4>' +
+                    '<div class="order-products">' + itemsHTML + '</div>' +
+                    '</div>' +
+                    '<div class="order-section">' +
+                    '<h4><i class="fas fa-truck"></i> Endereço de Entrega</h4>' + addressHTML +
+                    '</div>' +
+                    '<div class="order-section">' +
+                    '<h4><i class="fas fa-credit-card"></i> Pagamento</h4>' +
+                    '<p><strong>Forma:</strong> ' + paymentText + '</p>' +
+                    '</div>' +
+                    notesHTML +
+                    '<div class="order-totals">' +
+                    '<div class="order-total-row"><span>Subtotal</span><span>R$ ' + order.subtotal.toFixed(2).replace('.', ',') + '</span></div>' +
+                    '<div class="order-total-row"><span>Frete</span><span>' + (order.freight === 0 ? 'Grátis' : 'R$ ' + order.freight.toFixed(2).replace('.', ',')) + '</span></div>' +
+                    '<div class="order-total-row final"><span>Total</span><span>R$ ' + order.total.toFixed(2).replace('.', ',') + '</span></div>' +
+                    '</div>' +
+                    '<a href="https://wa.me/5511924694745?text=Olá,%20gostaria%20de%20enviar%20o%20comprovante%20do%20pedido%20' + (order.orderNumber || order.id) + '" class="whatsapp-order-btn" target="_blank"><i class="fab fa-whatsapp"></i> Enviar Comprovante</a>' +
+                    '</div>';
+            }
+            
+            ordersList.innerHTML = html;
+        }
+
+        function showToast(message) {
+            var toast = document.getElementById('toast');
+            var toastMessage = document.getElementById('toastMessage');
+            if (toast && toastMessage) {
+                toastMessage.textContent = message;
+                toast.classList.add('active');
+                setTimeout(function() { toast.classList.remove('active'); }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>
